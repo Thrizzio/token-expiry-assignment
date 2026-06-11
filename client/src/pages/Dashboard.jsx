@@ -27,15 +27,30 @@ const Dashboard = () => {
   };
 
   useEffect(() => {
-    fetchPoll(true);
+  fetchPoll(true);
 
-    // AUTO-REFRESH EVERY 10 SECONDS
-    intervalRef.current = setInterval(() => {
-      fetchPoll();
-    }, 10000);
+  intervalRef.current = setInterval(() => {
+    fetchPoll();
+  }, 10000);
 
-    return () => clearInterval(intervalRef.current);
-  }, []);
+  const handleAuthExpired = () => {
+    clearInterval(intervalRef.current);
+  };
+
+  window.addEventListener(
+    "auth-expired",
+    handleAuthExpired
+  );
+
+  return () => {
+    clearInterval(intervalRef.current);
+
+    window.removeEventListener(
+      "auth-expired",
+      handleAuthExpired
+    );
+  };
+}, []);
 
   const handleVote = async (optionId) => {
     setVoting(optionId);

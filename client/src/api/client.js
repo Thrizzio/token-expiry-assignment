@@ -17,4 +17,24 @@ client.interceptors.request.use((config) => {
 // The student should implement a response interceptor to handle 401 status.
 // Currently, error handling is left to the individual components.
 
+client.interceptors.response.use(
+  (response) => response,
+
+  (error) => {
+
+    if (error.response?.status === 401) {
+
+      localStorage.removeItem("token");
+
+      window.dispatchEvent(
+        new Event("auth-expired")
+      );
+
+      window.location.href = "/login";
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default client;
